@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Restaurant Billing</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      margin: 0; padding: 0;
+    }
+    header {
+      background: #007bff;
+      color: white;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { margin: 0; font-size: 22px; }
+    .container {
+      max-width: 900px;
+      margin: 20px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .menu-item {
+      display: flex; justify-content: space-between; margin: 10px 0;
+    }
+    button {
+      background: #007bff; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer;
+    }
+    button:hover { background: #0056b3; }
+    input[type=number] { width: 50px; padding: 3px; }
+    .bill {
+      margin-top: 20px;
+    }
+    .bill ul { list-style: none; padding: 0; }
+    .bill li { margin: 5px 0; }
+    .summary { font-weight: bold; }
+    @media print {
+      body * { visibility: hidden; }
+      .bill, .bill * { visibility: visible; }
+      .bill { position: absolute; top: 0; left: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🍽️ Restaurant Billing System</h1>
+  <button onclick="logout()">Logout</button>
+</header>
+
+<div class="container">
+
+  <h2>Menu</h2>
+  <div class="menu-item">
+    <span>Burger</span>
+    <span>$5 <input type="number" id="qty-burger" value="1" min="1"> <button onclick="addItem('Burger',5,'qty-burger')">Add</button></span>
+  </div>
+  <div class="menu-item">
+    <span>Pizza</span>
+    <span>$8 <input type="number" id="qty-pizza" value="1" min="1"> <button onclick="addItem('Pizza',8,'qty-pizza')">Add</button></span>
+  </div>
+  <div class="menu-item">
+    <span>Pasta</span>
+    <span>$6 <input type="number" id="qty-pasta" value="1" min="1"> <button onclick="addItem('Pasta',6,'qty-pasta')">Add</button></span>
+  </div>
+  <div class="menu-item">
+    <span>Drink</span>
+    <span>$2 <input type="number" id="qty-drink" value="1" min="1"> <button onclick="addItem('Drink',2,'qty-drink')">Add</button></span>
+  </div>
+
+  <div class="bill">
+    <h2>Current Bill</h2>
+    <p>Date: <span id="date"></span></p>
+    <ul id="bill-items"></ul>
+    <p class="summary">Subtotal: $<span id="total">0</span></p>
+    <p class="summary">Tax (10%): $<span id="tax">0</span></p>
+    <p class="summary">Grand Total: $<span id="grand">0</span></p>
+    <button onclick="checkout()">Checkout & Print</button>
+  </div>
+
+</div>
+
+<script>
+  // 🔒 Redirect to login if not logged in
+  if (!localStorage.getItem("loggedIn")) {
+    window.location.href = "login.html";
+  }
+
+  let total = 0;
+  document.getElementById('date').textContent = new Date().toLocaleString();
+
+  function addItem(name, price, qtyId) {
+    const qty = parseInt(document.getElementById(qtyId).value);
+    const itemTotal = price * qty;
+
+    const li = document.createElement("li");
+    li.textContent = `${name} x${qty} - $${itemTotal}`;
+    document.getElementById("bill-items").appendChild(li);
+
+    total += itemTotal;
+    updateTotals();
+  }
+
+  function updateTotals() {
+    const tax = total * 0.1;
+    const grand = total + tax;
+    document.getElementById("total").textContent = total.toFixed(2);
+    document.getElementById("tax").textContent = tax.toFixed(2);
+    document.getElementById("grand").textContent = grand.toFixed(2);
+  }
+
+  function checkout() {
+    window.print();
+  }
+
+  function logout() {
+    localStorage.removeItem("loggedIn");
+    window.location.href = "login.html";
+  }
+</script>
+
+</body>
+</html>
